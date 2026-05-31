@@ -1,0 +1,414 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Fonts loaded via <link> in index.html */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Brand colors */
+  --color-ink: #0E1530;
+  --color-ink-2: #1A2238;
+  --color-cream: #FBF7F0;
+  --color-finch-red: #FF3B6B;
+  --color-finch-coral: #FF6A4D;
+  --color-finch-yellow: #FFC53D;
+  --color-finch-lime: #5FD068;
+  --color-finch-teal: #19C5C5;
+  --color-finch-blue: #3B6BFF;
+  --color-finch-violet: #8B5CF6;
+  --color-finch-magenta: #C13BCB;
+
+  /* Fonts */
+  --font-display: "Clash Display", "Anton", sans-serif;
+  --font-body: "General Sans", "Poppins", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Tajawal", sans-serif;
+
+  --radius: 1.25rem;
+}
+
+:root {
+  --background: #FBF7F0;
+  --foreground: #0E1530;
+}
+
+* {
+  border-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* Arabic font when RTL */
+html[dir="rtl"] body {
+  font-family: var(--font-arabic);
+}
+html[dir="rtl"] .font-display {
+  font-family: var(--font-arabic);
+  font-weight: 800;
+}
+
+/* ── Arabic typography fixes (store-wide) ──
+   The display font uses very tight leading (0.85–0.95) which overlaps
+   Arabic glyphs (diacritics + descenders). Relax line-height for Arabic
+   headings & give them a touch more breathing room. */
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] .font-display {
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0.02em;
+}
+/* hero title needs even more room because of stacked clamp() sizes */
+html[dir="rtl"] .hero-title-glow {
+  line-height: 1.18 !important;
+  padding-bottom: 0.12em;
+}
+/* tighten the big offer/category numbers a bit less aggressively */
+html[dir="rtl"] .rainbow-text {
+  line-height: 1.2 !important;
+  padding-bottom: 0.08em;
+}
+/* prevent Arabic body text from feeling cramped */
+html[dir="rtl"] p { line-height: 1.7; }
+
+.font-display {
+  font-family: var(--font-display);
+}
+.font-body {
+  font-family: var(--font-body);
+}
+
+/* ===== Utilities ===== */
+.text-stroke {
+  -webkit-text-stroke: 2px var(--color-ink);
+  color: transparent;
+}
+html[dir="rtl"] .text-stroke {
+  -webkit-text-stroke-width: 1.5px;
+}
+
+.grain {
+  position: relative;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.rainbow-text {
+  background: linear-gradient(100deg, #FF3B6B, #FFC53D, #5FD068, #19C5C5, #3B6BFF, #8B5CF6, #C13BCB);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rainbow-shift 6s linear infinite;
+}
+@keyframes rainbow-shift {
+  to { background-position: 300% 0; }
+}
+
+.marquee {
+  display: flex;
+  white-space: nowrap;
+  will-change: transform;
+  animation: marquee 28s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+html[dir="rtl"] .marquee {
+  animation-direction: reverse;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--color-finch-violet), var(--color-finch-teal));
+  border-radius: 999px;
+}
+
+::selection {
+  background: var(--color-finch-yellow);
+  color: var(--color-ink);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ===== Section scroll offset (sticky nav) ===== */
+.section-anchor { scroll-margin-top: 96px; }
+
+/* ===== Vibrant utility surfaces ===== */
+.dotgrid {
+  background-image: radial-gradient(currentColor 1.4px, transparent 1.4px);
+  background-size: 18px 18px;
+}
+.gridlines {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-ink) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-ink) 8%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Marker/highlight underline behind text */
+.hl {
+  position: relative;
+  display: inline-block;
+}
+.hl::before {
+  content: "";
+  position: absolute;
+  left: -0.1em;
+  right: -0.1em;
+  bottom: 0.05em;
+  height: 0.42em;
+  background: var(--color-finch-yellow);
+  border-radius: 999px;
+  z-index: -1;
+  transform: rotate(-1.5deg);
+}
+
+/* Sticker-style label */
+.sticker {
+  box-shadow: 3px 3px 0 var(--color-ink);
+  border: 2px solid var(--color-ink);
+}
+.sticker-lg {
+  box-shadow: 5px 5px 0 var(--color-ink);
+  border: 3px solid var(--color-ink);
+}
+
+/* ===== Animations ===== */
+.spin-slow { animation: spin-slow 16s linear infinite; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+.float-y { animation: float-y 6s ease-in-out infinite; }
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.wiggle { animation: wiggle 4s ease-in-out infinite; }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.pop-in { animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Conic gradient ring */
+.conic-ring {
+  background: conic-gradient(from 0deg,
+    #FF3B6B, #FF6A4D, #FFC53D, #5FD068, #19C5C5, #3B6BFF, #8B5CF6, #C13BCB, #FF3B6B);
+}
+
+/* Outlined display text */
+.display-outline {
+  -webkit-text-stroke: 2px var(--color-ink);
+  color: transparent;
+}
+
+/* Soft card lift on hover */
+.lift { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s; }
+.lift:hover { transform: translateY(-6px); }
+
+/* ── Perks ribbon organic blobs ── */
+.perk-blob {
+  border-radius: 46% 54% 50% 50% / 60% 58% 42% 40%;
+  box-shadow: 0 12px 30px -12px rgba(14, 21, 48, 0.35);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s;
+}
+.perk-blob:nth-child(2) { border-radius: 54% 46% 52% 48% / 42% 56% 44% 58%; }
+.perk-blob:nth-child(4) { border-radius: 50% 50% 46% 54% / 56% 42% 58% 44%; }
+.perk-blob:nth-child(5) { border-radius: 48% 52% 56% 44% / 60% 46% 54% 40%; }
+.perk-blob:hover { transform: translateY(-5px) scale(1.03); filter: saturate(1.1); }
+
+/* ── Category morph shapes (clip-paths per index) ── */
+.cat-shape { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s; }
+.cat-circle   { border-radius: 9999px; }
+.cat-oval     { border-radius: 50% / 38%; }
+.cat-blob     { border-radius: 62% 38% 47% 53% / 42% 56% 44% 58%; animation: blob-morph 9s ease-in-out infinite; }
+.cat-squircle { border-radius: 32%; }
+.cat-hex      { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%); }
+@keyframes blob-morph {
+  0%,100% { border-radius: 62% 38% 47% 53% / 42% 56% 44% 58%; }
+  50%     { border-radius: 42% 58% 63% 37% / 56% 42% 58% 44%; }
+}
+
+/* ── Continuous marquee track for auto product slider ── */
+.auto-track { display: flex; width: max-content; animation: auto-scroll 38s linear infinite; }
+.auto-scroll-wrap:hover .auto-track { animation-play-state: paused; }
+@keyframes auto-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* In RTL the flex track lays out right-to-left, so a plain reverse pushes
+   the first cards off-canvas (blank gap). Use a dedicated RTL keyframe that
+   scrolls the duplicated track the correct way and stays in view. */
+html[dir="rtl"] .auto-track { animation-name: auto-scroll-rtl; animation-direction: normal; }
+@keyframes auto-scroll-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+
+/* ════════════════════════════════════════════════════════════
+   PRO OVERHAUL v2 — hero mesh, distinct shapes, category slider
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Hero animated mesh-gradient background ── */
+.hero-mesh {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(42% 55% at 18% 22%, color-mix(in oklab, var(--color-finch-magenta) 38%, transparent) 0%, transparent 60%),
+    radial-gradient(45% 50% at 82% 18%, color-mix(in oklab, var(--color-finch-yellow) 40%, transparent) 0%, transparent 62%),
+    radial-gradient(50% 55% at 78% 80%, color-mix(in oklab, var(--color-finch-teal) 36%, transparent) 0%, transparent 60%),
+    radial-gradient(48% 52% at 14% 82%, color-mix(in oklab, var(--color-finch-coral) 34%, transparent) 0%, transparent 60%),
+    var(--color-cream);
+  background-size: 180% 180%;
+  animation: mesh-drift 22s ease-in-out infinite alternate;
+}
+@keyframes mesh-drift {
+  0%   { background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%; }
+  50%  { background-position: 30% 20%, 70% 30%, 60% 70%, 20% 80%; }
+  100% { background-position: 10% 30%, 90% 10%, 80% 90%, 5% 70%; }
+}
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(38px);
+  opacity: .55;
+  mix-blend-mode: multiply;
+  animation: orb-float 14s ease-in-out infinite alternate;
+}
+@keyframes orb-float {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(24px,-30px) scale(1.12); }
+}
+.hero-title-glow {
+  text-shadow: 0 0 38px color-mix(in oklab, var(--color-finch-magenta) 30%, transparent);
+}
+
+/* ── Distinct PromoTrio shapes (each card unique clip + 2-color gradient) ── */
+.promo-shape {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+}
+.promo-shape-1 {
+  background: linear-gradient(135deg, var(--color-finch-magenta), var(--color-finch-coral));
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 86% 100%, 0 100%);
+}
+.promo-shape-2 {
+  background: linear-gradient(140deg, var(--color-finch-blue), var(--color-finch-teal));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 14% 100%, 0 86%);
+  border-radius: 0 2.5rem 0 2.5rem;
+}
+.promo-shape-3 {
+  background: linear-gradient(135deg, var(--color-finch-violet), var(--color-finch-magenta));
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+}
+.promo-deco {
+  position: absolute;
+  inset: auto -20% -30% auto;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255,255,255,.14);
+  z-index: -1;
+}
+
+/* ── Distinct Perk shapes (geometric, 2 colors each) ── */
+.perk-shape {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: #fff;
+  flex: none;
+}
+.perk-shape-hex {
+  background: linear-gradient(135deg, var(--color-finch-magenta), var(--color-finch-violet));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.perk-shape-squircle {
+  background: linear-gradient(135deg, var(--color-finch-teal), var(--color-finch-blue));
+  border-radius: 38% 62% 60% 40% / 40% 40% 60% 60%;
+}
+.perk-shape-diamond {
+  background: linear-gradient(135deg, var(--color-finch-coral), var(--color-finch-yellow));
+  border-radius: 18px;
+  transform: rotate(45deg);
+}
+.perk-shape-diamond > * { transform: rotate(-45deg); }
+.perk-shape-blob {
+  background: linear-gradient(135deg, var(--color-finch-lime), var(--color-finch-teal));
+  border-radius: 63% 37% 41% 59% / 48% 52% 48% 52%;
+}
+
+/* ── Category touch-drag slider (scroll-snap) ── */
+.cat-slider {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0.5rem 0.25rem 1.25rem;
+  cursor: grab;
+}
+.cat-slider::-webkit-scrollbar { display: none; }
+.cat-slider.dragging { cursor: grabbing; scroll-snap-type: none; }
+.cat-slide { scroll-snap-align: center; flex: 0 0 auto; }
+.cat-arrow {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--color-ink); color: #fff;
+  box-shadow: 0 8px 22px rgba(14,21,48,.22);
+  transition: transform .2s, background .2s;
+}
+.cat-arrow:hover { transform: scale(1.08); background: var(--color-finch-magenta); }
+.cat-arrow:disabled { opacity: .3; pointer-events: none; }
+
+/* distinct category tile shapes */
+.cat-tile-circle   { border-radius: 50%; }
+.cat-tile-oval     { border-radius: 50% / 42%; }
+.cat-tile-squircle { border-radius: 34% 66% 60% 40% / 42% 40% 60% 58%; }
+.cat-tile-hex      { clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); }
+
+/* subcategory mega-menu */
+.mega-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  background: #fffdf8;
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 60px rgba(14,21,48,.28);
+  border: 2px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+  padding: 1.25rem 1.5rem;
+  z-index: 60;
+}
+.mega-col-title {
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  font-size: .72rem;
+}
